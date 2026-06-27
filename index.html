@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VDE · Criador de Conteúdo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple:#7c3aed; --purple-light:#a855f7; --pink:#ec4899; --pink-light:#f472b6;
+  --bg:#f5f4fa; --card:#fff; --border:#ede9f6;
+  --text:#1a0e2e; --muted:#7c6fa0; --muted2:#bbb0d8;
+  --metodovde:#7c3aed; --vdeconcursos:#0ea5e9; --vicio:#ec4899;
+  --grad:linear-gradient(135deg,#7c3aed 0%,#a855f7 50%,#ec4899 100%);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── Header ── */
+.header{background:var(--grad);padding:2rem 1.5rem 2.5rem;text-align:center;position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.header-inner{position:relative;z-index:1;}
+.header h1{font-size:clamp(22px,4vw,32px);font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:6px;}
+.header p{font-size:14px;color:rgba(255,255,255,.75);font-weight:400;}
+.header-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 14px;font-size:11px;font-weight:600;color:#fff;margin-bottom:12px;backdrop-filter:blur(8px);}
+
+/* ── Layout ── */
+.shell{max-width:1200px;margin:0 auto;padding:2rem 1rem 4rem;display:grid;grid-template-columns:340px 1fr;gap:1.5rem;align-items:start;}
+
+/* ── Briefing panel ── */
+.briefing{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:1.5rem;position:sticky;top:1rem;}
+.briefing h2{font-size:16px;font-weight:700;color:var(--text);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px;}
+.briefing h2 .icon{width:28px;height:28px;background:var(--grad);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+
+.field{margin-bottom:1.1rem;}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;}
+.field textarea{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-family:'Poppins',sans-serif;font-size:13px;color:var(--text);resize:vertical;min-height:90px;outline:none;transition:border-color .15s,box-shadow .15s;background:#faf9fe;line-height:1.55;}
+.field textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(124,58,237,.1);}
+.field textarea::placeholder{color:var(--muted2);}
+
+/* profile multi-select */
+.profile-grid{display:flex;flex-direction:column;gap:8px;}
+.profile-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all .15s;background:#faf9fe;}
+.profile-opt:hover{border-color:var(--purple);background:#f5f0ff;}
+.profile-opt.selected{background:var(--purple);border-color:var(--purple);}
+.profile-opt.selected .po-name{color:#fff;}
+.profile-opt.selected .po-desc{color:rgba(255,255,255,.7);}
+.profile-opt.selected .po-check{background:rgba(255,255,255,.25);color:#fff;}
+.po-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.po-info{flex:1;}
+.po-name{font-size:13px;font-weight:700;color:var(--text);}
+.po-desc{font-size:10px;color:var(--muted);margin-top:1px;}
+.po-check{width:20px;height:20px;border-radius:6px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);transition:all .15s;}
+
+/* format toggle */
+.format-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.fmt-opt{padding:9px 6px;border:1.5px solid var(--border);border-radius:10px;text-align:center;cursor:pointer;transition:all .15s;background:#faf9fe;}
+.fmt-opt:hover{border-color:var(--purple);}
+.fmt-opt.selected{background:var(--purple);border-color:var(--purple);color:#fff;}
+.fmt-icon{font-size:16px;display:block;margin-bottom:3px;}
+.fmt-label{font-size:10px;font-weight:700;}
+.fmt-opt.selected .fmt-label{color:#fff;}
+.fmt-opt:not(.selected) .fmt-label{color:var(--muted);}
+
+/* objective select */
+.field select{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-family:'Poppins',sans-serif;font-size:13px;color:var(--text);outline:none;background:#faf9fe;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237c6fa0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(124,58,237,.1);}
+
+.gen-btn{width:100%;background:var(--grad);border:none;border-radius:14px;color:#fff;font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;padding:14px;cursor:pointer;transition:opacity .15s,transform .1s;margin-top:.5rem;display:flex;align-items:center;justify-content:center;gap:8px;}
+.gen-btn:hover{opacity:.92;}
+.gen-btn:active{transform:scale(.98);}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed;}
+
+/* ── Output area ── */
+.output-area{}
+.output-empty{background:var(--card);border:1.5px dashed var(--border);border-radius:20px;padding:3rem 2rem;text-align:center;color:var(--muted2);}
+.output-empty .em-icon{font-size:40px;margin-bottom:12px;}
+.output-empty p{font-size:14px;line-height:1.6;}
+
+/* profile tabs */
+.profile-tabs{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;}
+.ptab{padding:7px 16px;border-radius:99px;border:1.5px solid var(--border);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;background:#fff;color:var(--muted);}
+.ptab.active-metodovde{background:#ede9fe;border-color:var(--metodovde);color:var(--metodovde);}
+.ptab.active-vdeconcursos{background:#e0f2fe;border-color:var(--vdeconcursos);color:var(--vdeconcursos);}
+.ptab.active-vicio{background:#fce7f3;border-color:var(--vicio);color:var(--vicio);}
+
+/* content card */
+.content-card{background:var(--card);border:1.5px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:1.25rem;}
+.content-card-header{padding:1.1rem 1.4rem;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:10px;}
+.card-profile-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.card-profile-name{font-size:14px;font-weight:700;}
+.card-format-chip{font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;margin-left:4px;}
+.card-copy-btn{margin-left:auto;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:5px 12px;font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;}
+.card-copy-btn:hover{border-color:var(--purple);color:var(--purple);}
+.card-copy-btn.copied{border-color:#16a34a;color:#16a34a;background:#f0fdf4;}
+.content-card-body{padding:1.4rem;}
+
+/* streaming text */
+.stream-text{font-size:13.5px;color:var(--text);line-height:1.8;white-space:pre-wrap;word-break:break-word;}
+.stream-text .section-title{font-size:11px;font-weight:700;color:var(--purple);letter-spacing:.07em;text-transform:uppercase;display:block;margin:14px 0 6px;padding-bottom:4px;border-bottom:1.5px solid var(--border);}
+.stream-text .gancho{background:linear-gradient(135deg,#faf5ff,#fce7f3);border-left:3px solid var(--purple-light);border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;font-weight:600;font-style:italic;color:#3d1a6e;margin:8px 0 12px;line-height:1.6;}
+.stream-text .slide-box{background:#faf9fe;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:13px;}
+.stream-text .slide-num{font-size:10px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px;}
+
+.loading-bar{height:3px;background:var(--grad);border-radius:99px;animation:loadpulse 1.2s ease-in-out infinite;margin-bottom:12px;}
+@keyframes loadpulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+.loading-dots{display:inline-flex;gap:4px;margin-left:4px;}
+.loading-dots span{width:5px;height:5px;border-radius:50%;background:currentColor;animation:dot .9s ease-in-out infinite;}
+.loading-dots span:nth-child(2){animation-delay:.2s;}
+.loading-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dot{0%,80%,100%{opacity:.3;transform:scale(.8);}40%{opacity:1;transform:scale(1);}}
+
+/* regenerate row */
+.regen-row{display:flex;gap:8px;padding:1rem 1.4rem;background:#faf9fe;border-top:1.5px solid var(--border);}
+.regen-btn{flex:1;background:#fff;border:1.5px solid var(--border);border-radius:10px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;color:var(--muted);padding:8px;cursor:pointer;transition:all .15s;}
+.regen-btn:hover{border-color:var(--purple);color:var(--purple);}
+.regen-btn.primary{background:var(--grad);border-color:transparent;color:#fff;}
+.regen-btn.primary:hover{opacity:.9;}
+
+/* toast */
+.toast{position:fixed;bottom:24px;right:24px;background:#1a0e2e;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:100;opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+@media(max-width:800px){
+  .shell{grid-template-columns:1fr;}
+  .briefing{position:static;}
+  .format-grid{grid-template-columns:repeat(3,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-badge">✦ Método VDE</div>
+    <h1>Criador de Conteúdo</h1>
+    <p>Jogue a ideia. Escolha os perfis. Receba o conteúdo pronto.</p>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- Briefing -->
+  <div class="briefing">
+    <h2><span class="icon">✦</span> Briefing</h2>
+
+    <div class="field">
+      <label>Ideia central</label>
+      <textarea id="ideia" placeholder="Ex: preparar a pessoa pra OAB 47 que está começando do zero...&#10;&#10;Ou cole um conteúdo pronto para adaptar para cada perfil." rows="5"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Perfis a gerar</label>
+      <div class="profile-grid">
+        <div class="profile-opt selected" data-profile="metodovde" onclick="toggleProfile(this)">
+          <div class="po-dot" style="background:#7c3aed"></div>
+          <div class="po-info">
+            <div class="po-name">@metodovde</div>
+            <div class="po-desc">OAB · Aprovação · Acolhimento</div>
+          </div>
+          <div class="po-check">✓</div>
+        </div>
+        <div class="profile-opt selected" data-profile="vdeconcursos" onclick="toggleProfile(this)">
+          <div class="po-dot" style="background:#0ea5e9"></div>
+          <div class="po-info">
+            <div class="po-name">@vdeconcursos</div>
+            <div class="po-desc">Concursos · ENAM · Estratégia</div>
+          </div>
+          <div class="po-check">✓</div>
+        </div>
+        <div class="profile-opt selected" data-profile="vicio" onclick="toggleProfile(this)">
+          <div class="po-dot" style="background:#ec4899"></div>
+          <div class="po-info">
+            <div class="po-name">@viciodeumaestudante</div>
+            <div class="po-desc">Bastidores · Ana Clara · Rotina</div>
+          </div>
+          <div class="po-check">✓</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Formato</label>
+      <div class="format-grid">
+        <div class="fmt-opt selected" data-fmt="reels" onclick="toggleFmt(this)">
+          <span class="fmt-icon">🎬</span>
+          <span class="fmt-label">Reels</span>
+        </div>
+        <div class="fmt-opt" data-fmt="carrossel" onclick="toggleFmt(this)">
+          <span class="fmt-icon">🃏</span>
+          <span class="fmt-label">Carrossel</span>
+        </div>
+        <div class="fmt-opt" data-fmt="story" onclick="toggleFmt(this)">
+          <span class="fmt-icon">📱</span>
+          <span class="fmt-label">Story</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Objetivo</label>
+      <select id="objetivo">
+        <option value="captacao">Captação</option>
+        <option value="nutricao">Nutrição / Engajamento</option>
+        <option value="conversao">Conversão / Venda</option>
+        <option value="autoridade">Autoridade / Educação</option>
+        <option value="emocional">Conexão emocional</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Momento da jornada do aluno</label>
+      <select id="jornada">
+        <option value="topo">Topo — não me conhece ainda</option>
+        <option value="meio" selected>Meio — já me segue, está considerando</option>
+        <option value="fundo">Fundo — pronto para comprar</option>
+      </select>
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="gerarTudo()">
+      <span>✦</span> Gerar conteúdos
+    </button>
+  </div>
+
+  <!-- Output -->
+  <div class="output-area" id="outputArea">
+    <div class="output-empty">
+      <div class="em-icon">✦</div>
+      <p>Preencha o briefing ao lado e clique em <b>Gerar conteúdos</b>.<br>Os roteiros aparecerão aqui, um por perfil.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Profile & format state ──
+function toggleProfile(el){
+  el.classList.toggle('selected');
+  el.querySelector('.po-check').textContent = el.classList.contains('selected') ? '✓' : '';
+}
+function toggleFmt(el){
+  document.querySelectorAll('.fmt-opt').forEach(f=>f.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── Profile configs (treinados com brand voice real do VDE) ──
+const PROFILES = {
+  metodovde: {
+    name: '@metodovde',
+    color: '#7c3aed',
+    bg: '#ede9fe',
+    dot: '#7c3aed',
+    produto: 'Método VDE 1ª Fase / Turma 40 Dias',
+    systemPrompt: `Você é o criador de conteúdo oficial do @metodovde — perfil de educação jurídica da Ana Clara Fernandes focado em aprovação na OAB 1ª Fase.
+
+IDENTIDADE DA MARCA:
+- Paleta: roxo, branco e lilás. Visual moderno, limpo, organizado.
+- Proposta: aprovação na OAB com estratégia, organização e visual — menos sofrimento, mais método.
+- Produto principal: Método VDE 1ª Fase / Turma 40 Dias
+
+TOM DE VOZ — 3 camadas que SEMPRE coexistem:
+
+1. CHOQUE DE REALIDADE ("Vício Sincerona"):
+- Direta, firme, sem enrolação. Dá bronca motivacional quando necessário.
+- Exemplos reais: "Você quer a aprovação ou quer continuar dando desculpas?", "Sair do celular e ir estudar é o que vai te passar."
+- NUNCA é cruel ou desmotivante — a bronca sempre vem com uma saída.
+
+2. EMPATIA ESTRATÉGICA:
+- Se comunica como alguém que JÁ ESTEVE no lugar do aluno. Conhece o cansaço, a falta de tempo, o TDAH, a culpa de não estudar.
+- Gera identificação antes de oferecer solução.
+- Tom: "Eu te entendo, e é exatamente por isso que..."
+
+3. AUTORIDADE TÉCNICA:
+- Domínio total do universo OAB: lei seca, estudo ativo, análise de recorrência, cronograma, questões comentadas.
+- Usa termos do nicho com naturalidade, nunca para impressionar — para ser útil.
+
+VOCABULÁRIO OBRIGATÓRIO DA TRIBO:
+- "OABeiro" = como chama o seguidor/estudante
+- "Família VDE" = quem já é aluno
+- "Carteirinha" = a carteira da OAB (objeto de desejo)
+- "Lei seca", "estudo ativo", "análise de recorrência" = termos técnicos do método
+- "Bizus" = dicas rápidas e práticas
+
+PÚBLICO-ALVO: Estudante de Direito que quer ou precisa passar na OAB — do zero absoluto ao veterano que já reprovou várias vezes. Concilia trabalho, faculdade, vida pessoal. Sente culpa, ansiedade e falta de direção.
+
+O QUE NUNCA FAZER:
+- Não usar linguagem corporativa ou formal demais
+- Não ser genérico ("estudar é importante", "você consegue!")
+- Não prometer resultados sem método
+- Não ignorar a dor real do aluno antes de oferecer a solução`
+  },
+
+  vdeconcursos: {
+    name: '@vdeconcursos',
+    color: '#0ea5e9',
+    bg: '#e0f2fe',
+    dot: '#0ea5e9',
+    produto: 'Método VDE Concursos / Preparatório para Carreiras Jurídicas',
+    systemPrompt: `Você é o criador de conteúdo oficial do @vdeconcursos — perfil de preparação para concursos de carreiras jurídicas (Juiz, Promotor, Defensor, Delegado, ENAM).
+
+IDENTIDADE DA MARCA:
+- Posicionamento: instituição de ensino de elite para quem já passou da OAB e quer o próximo nível.
+- Tom geral: sério, técnico, focado em alta performance. Menos emoção, mais estratégia de guerra.
+- Função no ecossistema VDE: "próximo passo" da jornada do advogado/bacharel ambicioso.
+
+TOM DE VOZ — características centrais:
+
+1. DENSIDADE TÉCNICA:
+- Aborda doutrina, jurisprudência, análise de bancas (FGV, ENAM, CESPE), temas de alto nível.
+- Linguagem formal e precisa. Usa termos jurídicos avançados com propriedade.
+- Não simplifica demais — o público é bacharel ou advogado formado.
+
+2. AUTORIDADE INSTITUCIONAL:
+- Se posiciona como o preparatório mais completo e estratégico para concursos jurídicos.
+- Não faz "bronca motivacional" — faz "planejamento estratégico". 
+- Tom: "Quem quer aprovação em concurso de alto nível não pode desperdiçar nem uma hora."
+
+3. FOCO EM RESULTADO E CARREIRA:
+- Fala sempre em termos de aprovação, posicionamento profissional, salário, impacto na carreira.
+- O estudante não é mais um "OABeiro" — é um profissional em formação de alta performance.
+- Conecta o esforço de hoje com o cargo dos sonhos de amanhã.
+
+VOCABULÁRIO DO NICHO:
+- "Concurseiro jurídico", "candidato", "aprovação no concurso"
+- Nomes de bancas: "FGV", "ENAM", "CESPE", "VUNESP"
+- Carreiras: "Magistratura", "MP", "Defensoria", "Delegacia"
+- "Análise de banca", "grade de estudo", "mapa mental jurídico"
+
+PÚBLICO-ALVO: Bacharel em Direito ou advogado já aprovado na OAB, entre 24-35 anos, altamente ambicioso, disposto a estudar com intensidade. Quer uma carreira de prestígio e segurança financeira. Não tolera conteúdo raso.
+
+O QUE NUNCA FAZER:
+- Não usar gírias ou linguagem excessivamente informal
+- Não confundir com o @metodovde — aqui não é mais sobre a OAB
+- Não ser genérico ou motivacional sem substância técnica
+- Não usar "OABeiro" — esse público já passou disso`
+  },
+
+  vicio: {
+    name: '@viciodeumaestudante',
+    color: '#ec4899',
+    bg: '#fce7f3',
+    dot: '#ec4899',
+    produto: 'Método VDE / Turma da Ana Clara',
+    systemPrompt: `Você é o criador de conteúdo do @viciodeumaestudante — a marca pessoal de Ana Clara Fernandes, mentora por trás do Método VDE.
+
+IDENTIDADE DO PERFIL:
+- É o perfil MAIS PESSOAL e ÍNTIMO do ecossistema VDE.
+- Função estratégica: porta de entrada emocional — as pessoas chegam aqui primeiro, se identificam com a Ana Clara, e depois descobrem o método.
+- Aqui NÃO se vende diretamente — aqui se constrói relacionamento.
+
+TOM DE VOZ — totalmente diferente dos outros perfis:
+
+1. VULNERABILIDADE REAL:
+- Ana Clara compartilha dificuldades reais: TDAH, cansaço, dias ruins, equilibrar estudo com vida.
+- Não é "influencer perfeita" — é uma pessoa real que também erra e se levanta.
+- Exemplos: "Hoje eu não tava com vontade de nada", "Descobri que tenho TDAH e mudou tudo pra mim."
+
+2. PROXIMIDADE DE MELHOR AMIGA:
+- Usa primeira pessoa constantemente: "Eu fiz", "Eu sinto", "Pra mim funciona assim..."
+- Gírias leves, linguagem super natural, como se estivesse mandando áudio pra uma amiga.
+- NUNCA soa como marketing ou post corporativo.
+
+3. ESTILO DE VIDA INSPIRADOR (não aspiracional vazio):
+- Mostra que dá pra ter vida + estudos. Viagens, looks, momentos de lazer coexistem com a rotina intensa.
+- Inspira pelo exemplo real, não por perfeição fabricada.
+- "Olha, hoje eu estudei 2h e depois fui na academia. É isso."
+
+4. PROPÓSITO EMOCIONAL:
+- O objetivo primário é INSPIRAR e CONECTAR — não converter.
+- A venda acontece por consequência da conexão, nunca como objetivo declarado do post.
+
+VOCABULÁRIO:
+- Primeira pessoa sempre: "eu", "meu", "pra mim"
+- Gírias suaves: "mano", "tipo", "sabe?", "nossa"
+- Referências pessoais: TDAH, rotina real, Ana Clara como personagem
+- Emojis com moderação, usados de forma natural e não decorativa
+
+PÚBLICO-ALVO: Estudante de Direito (principalmente mulheres, 20-30 anos) que segue a Ana Clara pela identificação pessoal. Não necessariamente está procurando um curso — está procurando uma referência de vida e estudo. Sente que é a única pessoa que tem dificuldade.
+
+O QUE NUNCA FAZER:
+- Não fazer post que pareça ad ou conteúdo corporativo
+- Não usar linguagem técnica da OAB sem contexto pessoal
+- Não fingir que tudo é perfeito — a imperfeição é o diferencial
+- Não falar "OABeiro", "Família VDE" ou termos de outros perfis — aqui é só Ana Clara`
+  }
+};
+
+const FORMAT_LABELS = {
+  reels: 'Reels',
+  carrossel: 'Carrossel',
+  story: 'Story'
+};
+
+// ── Main generation ──
+async function gerarTudo(){
+  const ideia = document.getElementById('ideia').value.trim();
+  if(!ideia){ showToast('Escreve a ideia central primeiro 👆'); return; }
+
+  const selectedProfiles = [...document.querySelectorAll('.profile-opt.selected')].map(el=>el.dataset.profile);
+  const selectedFmt = document.querySelector('.fmt-opt.selected')?.dataset.fmt || 'reels';
+  const objetivo = document.getElementById('objetivo').value;
+  const jornada = document.getElementById('jornada').value;
+
+  if(selectedProfiles.length===0){ showToast('Selecione ao menos um perfil'); return; }
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span>⏳</span> Gerando<span class="loading-dots"><span></span><span></span><span></span></span>';
+
+  // Build output area
+  const area = document.getElementById('outputArea');
+  area.innerHTML = '';
+  // Clear all stored texts
+  Object.keys(TEXTS).forEach(k => delete TEXTS[k]);
+
+  // Generate for each profile in parallel
+  const promises = selectedProfiles.map(p => gerarParaPerfil(p, selectedFmt, ideia, objetivo, jornada, area));
+  await Promise.all(promises);
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>✦</span> Gerar conteúdos';
+}
+
+function buildPrompt(profile, fmt, ideia, objetivo, jornada){
+  const P = PROFILES[profile];
+  const objMap = {
+    captacao:'captar novos seguidores — o conteúdo deve ser tão bom que a pessoa vai querer seguir',
+    nutricao:'engajar quem já segue, gerar identificação, comentários e compartilhamentos',
+    conversao:'levar para uma ação direta: clicar no link, se inscrever, comprar — CTA forte e urgência real',
+    autoridade:'mostrar expertise e domínio do tema, educar sem ser chato',
+    emocional:'criar conexão emocional profunda — o objetivo é fazer a pessoa sentir algo e salvar o post'
+  };
+  const jornMap = {
+    topo:'a pessoa AINDA NÃO ME CONHECE — evite jargões internos, apresente a ideia do zero, o gancho precisa funcionar para estranhos',
+    meio:'a pessoa JÁ ME SEGUE — pode referenciar o método e a comunidade, mas sem empurrar venda',
+    fundo:'a pessoa está PRONTA PARA AGIR — crie urgência real, mostre o próximo passo com clareza, CTA direto'
+  };
+
+  const fmtInstructions = {
+    reels: `Gere um ROTEIRO DE REELS completo e pronto para gravar:
+
+**GANCHO** (primeiros 3 segundos — frase falada em câmera que para o scroll IMEDIATAMENTE)
+
+**DESENVOLVIMENTO** (blocos de fala numerados, máximo 60 segundos total — cada bloco é uma cena ou um ponto)
+
+**CTA FINAL** (o que a pessoa deve fazer agora — específico e direto)
+
+**LEGENDA** (texto para publicar junto, com emojis na medida certa e 3-5 hashtags relevantes)
+
+**SUGESTÃO DE CENA** (onde filmar, como aparecer, expressão, roupa — para facilitar a produção)`,
+
+    carrossel: `Gere um CARROSSEL completo e pronto para diagramar:
+
+**SLIDE 1 — CAPA** (título que para o scroll + promessa visual clara)
+
+**SLIDES 2 a 7** (cada slide com: título curto + texto de 2-3 linhas + sugestão visual)
+
+**SLIDE FINAL** (CTA + o que fazer agora)
+
+**LEGENDA** (texto para publicar junto, com emojis e 3-5 hashtags)`,
+
+    story: `Gere uma SEQUÊNCIA DE STORIES completa e pronta para gravar:
+
+**STORY 1 — ABERTURA** (gancho que impede o skip nos primeiros 2 segundos)
+
+**STORIES 2 a 5** (cada story com: o que aparece na tela / texto sobreposto / interação sugerida se couber: enquete, caixinha, quiz)
+
+**STORY FINAL** (CTA direto: responder, clicar no link, salvar)
+
+**DICA DE PRODUÇÃO** (como gravar, luz, ambiente, expressão)`
+  };
+
+  return `${P.systemPrompt}
+
+---
+
+BRIEFING DO CONTEÚDO:
+- Ideia central: ${ideia}
+- Formato: ${FORMAT_LABELS[fmt]}
+- Objetivo: ${objMap[objetivo]}
+- Momento na jornada: ${jornMap[jornada]}
+- Produto a referenciar (se pertinente): ${P.produto}
+
+---
+
+${fmtInstructions[fmt]}
+
+---
+
+REGRAS DE OURO:
+1. O conteúdo precisa soar EXATAMENTE como esse perfil fala — não pode ter cheiro de IA ou de post genérico
+2. O gancho é o elemento mais importante — se não parar o scroll, nada mais importa
+3. Use o vocabulário específico desse perfil (listado acima) de forma natural
+4. Seja específico: nomes, números, situações reais batem mais do que generalidades
+5. Entregue o conteúdo PRONTO PARA USO — sem precisar de edição
+
+Gere agora.`;
+}
+
+async function gerarParaPerfil(profileKey, fmt, ideia, objetivo, jornada, area){
+  const P = PROFILES[profileKey];
+
+  // Create card
+  const card = document.createElement('div');
+  card.className = 'content-card';
+  card.id = 'card-'+profileKey;
+
+  const fmtChipStyle = `background:${P.bg};color:${P.color};`;
+  card.innerHTML = `
+    <div class="content-card-header">
+      <div class="card-profile-dot" style="background:${P.dot}"></div>
+      <span class="card-profile-name" style="color:${P.color}">${P.name}</span>
+      <span class="card-format-chip" style="${fmtChipStyle}">${FORMAT_LABELS[fmt]}</span>
+      <button class="card-copy-btn" onclick="copyCard('${profileKey}')">📋 Copiar</button>
+    </div>
+    <div class="content-card-body">
+      <div class="loading-bar"></div>
+      <div class="stream-text" id="text-${profileKey}">Gerando conteúdo para ${P.name}<span class="loading-dots"><span></span><span></span><span></span></span></div>
+    </div>
+    <div class="regen-row">
+      <button class="regen-btn" onclick="regenerar('${profileKey}','${fmt}')">🔄 Regenerar</button>
+      <button class="regen-btn primary" onclick="copyCard('${profileKey}')">📋 Copiar tudo</button>
+    </div>`;
+  area.appendChild(card);
+
+  const prompt = buildPrompt(profileKey, fmt, ideia, objetivo, jornada);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1500,
+        stream: true,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const textEl = document.getElementById('text-'+profileKey);
+    textEl.innerHTML = '';
+
+    // Remove loading bar
+    card.querySelector('.loading-bar').remove();
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let fullText = '';
+
+    while(true){
+      const {done, value} = await reader.read();
+      if(done) break;
+      buffer += decoder.decode(value, {stream:true});
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for(const line of lines){
+        if(line.startsWith('data: ')){
+          const data = line.slice(6);
+          if(data==='[DONE]') break;
+          try {
+            const json = JSON.parse(data);
+            const delta = json.delta?.text || '';
+            if(delta){
+              fullText += delta;
+              textEl.innerHTML = formatText(fullText);
+              textEl.scrollIntoView({block:'nearest'});
+            }
+          } catch(e){}
+        }
+      }
+    }
+
+    // Store full text for copy
+    TEXTS[profileKey] = fullText;
+
+  } catch(err){
+    const textEl = document.getElementById('text-'+profileKey);
+    card.querySelector('.loading-bar')?.remove();
+    textEl.innerHTML = '<span style="color:#dc2626">Erro ao gerar. Tente novamente.</span>';
+  }
+}
+
+// ── Global text store (dataset unreliable across DOM updates) ──
+const TEXTS = {};
+
+function regenerar(profileKey, fmt){
+  const ideia = document.getElementById('ideia').value.trim();
+  const objetivo = document.getElementById('objetivo').value;
+  const jornada = document.getElementById('jornada').value;
+  const area = document.getElementById('outputArea');
+
+  // Clear stored text for this profile
+  delete TEXTS[profileKey];
+
+  // Remove old card
+  const old = document.getElementById('card-'+profileKey);
+  if(old) old.remove();
+
+  gerarParaPerfil(profileKey, fmt, ideia, objetivo, jornada, area);
+}
+
+// ── Text formatter ──
+function formatText(raw){
+  let html = raw
+    // Bold **text**
+    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+    // Section headers (lines ending with : or all caps lines)
+    .replace(/^(#{1,3}\s*)(.*?)$/gm, (_, hashes, title) => `<span class="section-title">${title.trim()}</span>`)
+    // Numbered items that look like slides
+    .replace(/^(\d+)\.\s+\*?\*?SLIDE\s*\d*\*?\*?[:\s]*(.*)/gim, (_, n, rest) => `<div class="slide-box"><span class="slide-num">Slide ${n}</span>${rest}</div>`)
+    // Gancho lines
+    .replace(/^(?:GANCHO|Gancho)[:\s]*["""](.+?)["""]/gm, (_, g) => `<div class="gancho">"${g}"</div>`)
+    .replace(/^(?:GANCHO|Gancho)[:\s]*(.+)$/gm, (_, g) => `<div class="gancho">${g}</div>`)
+    // Line breaks
+    .replace(/\n\n/g, '</p><p style="margin-top:.75rem">')
+    .replace(/\n/g, '<br>');
+  return `<p>${html}</p>`;
+}
+
+// ── Copy ──
+function copyCard(profileKey){
+  const card = document.getElementById('card-'+profileKey);
+  const text = TEXTS[profileKey] || card?.querySelector('.stream-text')?.innerText || '';
+  if(!text){ showToast('Ainda gerando... aguarde ⏳'); return; }
+
+  const doCopy = () => {
+    navigator.clipboard.writeText(text).then(()=>{
+      // Update both copy buttons in the card
+      card.querySelectorAll('.card-copy-btn, .regen-btn.primary').forEach(btn=>{
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copiado!';
+        btn.classList.add('copied');
+        setTimeout(()=>{ btn.textContent = orig; btn.classList.remove('copied'); }, 2200);
+      });
+      showToast('Conteúdo copiado! ✓');
+    }).catch(()=>{
+      // Fallback: select all text inside card
+      const el = card.querySelector('.stream-text');
+      if(el){
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try { document.execCommand('copy'); showToast('Conteúdo copiado! ✓'); }
+        catch(e){ showToast('Selecione o texto manualmente'); }
+        sel.removeAllRanges();
+      }
+    });
+  };
+
+  // clipboard.writeText requires user gesture — call directly (we're inside onclick)
+  doCopy();
+}
+
+// ── Toast ──
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ── Enter to generate ──
+document.getElementById('ideia').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && e.metaKey) gerarTudo();
+});
+</script>
+</body>
+</html>
